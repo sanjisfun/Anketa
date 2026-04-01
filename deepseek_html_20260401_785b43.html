@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>ДопЗадания | Школьная система с анимациями</title>
+    <!-- Font Awesome & Chart.js -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle at 10% 20%, #0a0c15, #010101);
+            min-height: 100vh;
+            padding: 1.5rem;
+            color: #eef2ff;
+            transition: background 0.3s;
+        }
+
+        /* стеклянные карточки с анимацией появления */
+        .glass {
+            background: rgba(12, 18, 28, 0.7);
+            backdrop-filter: blur(16px);
+            border-radius: 1.5rem;
+            border: 1px solid rgba(0, 180, 216, 0.3);
+            transition: all 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            animation: fadeSlideUp 0.4s ease-out;
+        }
+
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .glass:hover {
+            border-color: rgba(0, 180, 216, 0.6);
+            box-shadow: 0 0 20px rgba(0, 180, 216, 0.2);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* шапка */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            padding: 1rem 2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #a5f0ff, #d9a7ff);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            animation: shimmer 3s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .btn {
+            background: rgba(30, 40, 55, 0.8);
+            border: 1px solid rgba(0, 180, 216, 0.5);
+            padding: 0.5rem 1.2rem;
+            border-radius: 2rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #eef2ff;
+            backdrop-filter: blur(4px);
+        }
+
+        .btn-primary {
+            background: #00b4d8;
+            border-color: #00b4d8;
+            color: #0a0f1a;
+            font-weight: 600;
+        }
+
+        .btn-primary:hover {
+            background: #0096c7;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 180, 216, 0.4);
+        }
+
+        .btn-outline:hover {
+            background: rgba(0, 180, 216, 0.2);
+            transform: translateY(-2px);
+        }
+
+        /* форма */
+        .form-card {
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .form-group {
+            flex: 1;
+            min-width: 180px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.3rem;
+            font-size: 0.8rem;
+            color: #b9d0f0;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            background: #0a101c;
+            border: 1px solid #2a3a55;
+            border-radius: 1rem;
+            padding: 0.6rem 1rem;
+            color: #fff;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #00b4d8;
+            box-shadow: 0 0 0 2px rgba(0, 180, 216, 0.3);
+            transform: scale(1.01);
+        }
+
+        /* панель старосты */
+        .admin-panel {
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stats {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+        }
+
+        .stat-card {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 1rem;
+            padding: 0.5rem 1rem;
+            text-align: center;
+            flex: 1;
+            transition: all 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        .stat-number {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #00b4d8;
+            transition: all 0.3s ease-out;
+        }
+
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .filter-select {
+            background: #0f1622;
+            border: 1px solid #2a3a55;
+            border-radius: 2rem;
+            padding: 0.4rem 0.8rem;
+            color: white;
+            transition: all 0.2s;
+        }
+
+        .filter-select:hover {
+            border-color: #00b4d8;
+        }
+
+        .requests-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1rem;
+        }
+
+        .req-card {
+            background: rgba(10, 16, 28, 0.9);
+            border-radius: 1rem;
+            padding: 1rem;
+            border-left: 4px solid;
+            transition: all 0.2s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            animation: fadeSlideUp 0.3s ease-out;
+        }
+
+        .req-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .urgency-high { border-left-color: #ff7e5e; }
+        .urgency-medium { border-left-color: #f4d03f; }
+        .urgency-low { border-left-color: #2ecc71; }
+
+        .status-badge {
+            display: inline-block;
+            font-size: 0.7rem;
+            padding: 0.2rem 0.6rem;
+            border-radius: 1rem;
+            background: #1e2a3a;
+        }
+        .status-new { background: #00b4d8; color: #0a0f1a; animation: pulse 1.5s infinite; }
+        .status-progress { background: #a855f7; }
+        .status-done { background: #2ecc71; }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.05); opacity: 0.9; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: flex-end;
+            margin-top: 0.8rem;
+        }
+
+        .icon-btn {
+            background: none;
+            border: none;
+            color: #a0afc0;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .icon-btn:hover { color: #00b4d8; transform: scale(1.1); }
+
+        /* Игровой блок */
+        .game-section {
+            padding: 1.5rem;
+            margin-top: 1rem;
+            text-align: center;
+        }
+
+        .game-container {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 1.5rem;
+            padding: 1rem;
+            margin-top: 0.5rem;
+            position: relative;
+            min-height: 300px;
+            overflow: hidden;
+            cursor: crosshair;
+        }
+
+        .floating-star {
+            position: absolute;
+            font-size: 3rem;
+            cursor: pointer;
+            user-select: none;
+            transition: transform 0.1s, left 0.5s ease-out, top 0.5s ease-out;
+            filter: drop-shadow(0 0 8px gold);
+            z-index: 10;
+        }
+
+        .floating-star:active {
+            transform: scale(1.2);
+        }
+
+        .game-stats {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .score, .timer {
+            font-size: 1.3rem;
+            font-weight: bold;
+            background: rgba(0,0,0,0.5);
+            padding: 0.3rem 1rem;
+            border-radius: 2rem;
+        }
+
+        .score span, .timer span {
+            color: #ffd966;
+            font-size: 1.8rem;
+            margin-left: 0.5rem;
+        }
+
+        .game-controls {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 1rem;
+            right: 1rem;
+            background: #1e2a3aee;
+            backdrop-filter: blur(8px);
+            border-left: 3px solid #00b4d8;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            z-index: 1000;
+            animation: slideInRight 0.3s ease;
+        }
+
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(100px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .page-btn {
+            background: #1e2a3a;
+            border: none;
+            padding: 0.2rem 0.6rem;
+            border-radius: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .page-btn:hover {
+            background: #00b4d8;
+            transform: scale(1.05);
+        }
+        .page-btn.active {
+            background: #00b4d8;
+        }
+
+        @media (max-width: 700px) {
+            body { padding: 0.8rem; }
+            .header { flex-direction: column; align-items: stretch; }
+            .game-stats { flex-direction: column; gap: 0.5rem; align-items: center; }
+            .floating-star { font-size: 2.5rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header glass">
+        <h1><i class="fas fa-star-of-life"></i> ДопЗадания</h1>
+        <div>
+            <button id="musicToggleBtn" class="btn btn-outline"><i class="fas fa-music"></i> Музыка</button>
+            <button id="adminLoginBtn" class="btn btn-outline"><i class="fas fa-lock"></i> Вход</button>
+            <button id="logoutBtn" class="btn btn-outline hidden"><i class="fas fa-sign-out-alt"></i> Выйти</button>
+        </div>
+    </div>
+
+    <!-- Форма заявки -->
+    <div class="form-card glass" id="formCard">
+        <h2 style="margin-bottom: 1rem;"><i class="fas fa-pen-alt"></i> Оставить заявку</h2>
+        <form id="requestForm">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>ФИО *</label>
+                    <input type="text" id="studentName" placeholder="Иванов Иван" autocomplete="name">
+                </div>
+                <div class="form-group">
+                    <label>Предмет</label>
+                    <select id="subject">
+                        <option>Математика</option><option>Русский язык</option><option>Физика</option>
+                        <option>Химия</option><option>Информатика</option><option>История</option>
+                        <option>Английский</option><option>Биология</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Срочность</label>
+                    <select id="urgency">
+                        <option value="low">🟢 Низкая</option>
+                        <option value="medium">🟡 Средняя</option>
+                        <option value="high">🔴 Высокая</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Описание задания *</label>
+                <textarea rows="2" id="description" placeholder="Что нужно сделать?"></textarea>
+            </div>
+            <div class="form-group">
+                <label>Контакт (Telegram / телефон)</label>
+                <input type="text" id="contact" placeholder="@username или +7...">
+            </div>
+            <div style="display: flex; justify-content: flex-end;">
+                <button type="submit" class="btn btn-primary"><i class="fas fa-paper-plane"></i> Отправить</button>
+            </div>
+        </form>
+        <div id="formStats" style="margin-top: 0.5rem; font-size: 0.8rem;"></div>
+    </div>
+
+    <!-- Панель старосты (скрыта по умолчанию) -->
+    <div id="adminPanel" class="hidden">
+        <div class="admin-panel glass">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; margin-bottom: 1rem;">
+                <h2><i class="fas fa-chalkboard-teacher"></i> Управление заявками</h2>
+                <span id="newBadge" style="background: #00b4d8; padding: 0.2rem 0.8rem; border-radius: 2rem;">0 новых</span>
+            </div>
+
+            <div class="stats">
+                <div class="stat-card">Всего: <span id="totalCount" class="stat-number">0</span></div>
+                <div class="stat-card">В работе: <span id="progressCount" class="stat-number">0</span></div>
+                <div class="stat-card">Выполнено: <span id="doneCount" class="stat-number">0</span></div>
+            </div>
+
+            <canvas id="subjectChart" width="400" height="180" style="max-height: 180px; width: 100%; margin-bottom: 1rem;"></canvas>
+
+            <div class="filters">
+                <input type="text" id="searchInput" placeholder="🔍 Поиск" class="filter-select" style="width: 180px;">
+                <select id="filterSubject" class="filter-select"><option value="all">Все предметы</option></select>
+                <select id="filterUrgency" class="filter-select"><option value="all">Любая срочность</option><option value="high">Высокая</option><option value="medium">Средняя</option><option value="low">Низкая</option></select>
+                <select id="filterStatus" class="filter-select"><option value="all">Все статусы</option><option value="new">Новые</option><option value="in-progress">В работе</option><option value="done">Выполнено</option></select>
+                <select id="perPageSelect" class="filter-select"><option value="6">6 на стр</option><option value="9" selected>9 на стр</option><option value="12">12 на стр</option></select>
+                <button id="markAllViewedBtn" class="btn btn-outline"><i class="fas fa-eye"></i> Все прочитаны</button>
+                <button id="bulkDeleteBtn" class="btn btn-outline"><i class="fas fa-trash-alt"></i> Удалить выбр.</button>
+                <button id="bulkDoneBtn" class="btn btn-outline"><i class="fas fa-check-double"></i> Отметить готовые</button>
+                <button id="exportCsvBtn" class="btn btn-outline"><i class="fas fa-file-csv"></i> CSV</button>
+                <button id="undoBtn" class="btn btn-outline"><i class="fas fa-undo-alt"></i> Отменить</button>
+            </div>
+
+            <div id="requestsList" class="requests-grid"></div>
+            <div id="paginationControls" class="pagination"></div>
+        </div>
+    </div>
+
+    <!-- Игровой блок – Поймай парящую звезду -->
+    <div class="game-section glass">
+        <h3><i class="fas fa-gamepad"></i> Поймай парящую звезду!</h3>
+        <div class="game-container" id="gameContainer">
+            <div class="game-stats">
+                <div class="score">⭐ Счёт: <span id="gameScore">0</span></div>
+                <div class="timer">⏱️ Время: <span id="gameTimer">30</span> сек</div>
+            </div>
+            <div id="floatingStar" class="floating-star" style="display: none;">✨</div>
+            <div class="game-controls">
+                <button id="startGameBtn" class="btn btn-primary">▶ Начать игру</button>
+                <button id="resetGameBtn" class="btn btn-outline">🔄 Сбросить счёт</button>
+            </div>
+        </div>
+        <p style="font-size: 0.7rem; margin-top: 0.5rem;">Кликай на звезду, пока она движется. Каждое попадание +1 очко. Игра длится 30 секунд.</p>
+    </div>
+</div>
+
+<script>
+    // ---------- Основные переменные ----------
+    const STORAGE_KEY = 'dop_zadaniya_pro';
+    let requests = [];
+    let adminMode = false;
+    let chart = null;
+    let undoStack = [];
+    let currentPage = 1;
+    let itemsPerPage = 9;
+    const subjectsList = ['Математика','Русский язык','Физика','Химия','Информатика','История','Английский','Биология'];
+
+    // ---------- Новая игра ----------
+    let gameActive = false;
+    let gameScore = 0;
+    let gameTime = 30;
+    let gameInterval = null;
+    let starMoveInterval = null;
+    const gameContainer = document.getElementById('gameContainer');
+    const star = document.getElementById('floatingStar');
+    const gameScoreSpan = document.getElementById('gameScore');
+    const gameTimerSpan = document.getElementById('gameTimer');
+
+    function updateGameUI() {
+        gameScoreSpan.innerText = gameScore;
+        gameTimerSpan.innerText = gameTime;
+    }
+
+    function getRandomPosition() {
+        const containerRect = gameContainer.getBoundingClientRect();
+        const starSize = 50; // примерный размер звезды
+        const maxX = Math.max(0, containerRect.width - starSize);
+        const maxY = Math.max(0, containerRect.height - starSize);
+        return {
+            x: Math.random() * maxX,
+            y: Math.random() * maxY
+        };
+    }
+
+    function moveStar() {
+        if (!gameActive) return;
+        const pos = getRandomPosition();
+        star.style.left = pos.x + 'px';
+        star.style.top = pos.y + 'px';
+        // добавим эффект вспышки при перемещении
+        star.style.transform = 'scale(1.2)';
+        setTimeout(() => star.style.transform = '', 100);
+    }
+
+    function startGame() {
+        if (gameActive) return;
+        // сброс
+        gameScore = 0;
+        gameTime = 30;
+        updateGameUI();
+        gameActive = true;
+        star.style.display = 'block';
+        // начальное положение
+        const pos = getRandomPosition();
+        star.style.left = pos.x + 'px';
+        star.style.top = pos.y + 'px';
+        star.style.transform = 'scale(1)';
+        // таймер
+        if (gameInterval) clearInterval(gameInterval);
+        gameInterval = setInterval(() => {
+            if (!gameActive) return;
+            gameTime--;
+            gameTimerSpan.innerText = gameTime;
+            if (gameTime <= 0) {
+                endGame();
+            }
+        }, 1000);
+        // перемещение звезды каждые 0.8 секунды
+        if (starMoveInterval) clearInterval(starMoveInterval);
+        starMoveInterval = setInterval(() => moveStar(), 800);
+        // звук старта (короткий писк)
+        playBeep();
+        canvasConfetti({ particleCount: 30, spread: 40, origin: { y: 0.6 } });
+    }
+
+    function endGame() {
+        gameActive = false;
+        if (gameInterval) clearInterval(gameInterval);
+        if (starMoveInterval) clearInterval(starMoveInterval);
+        star.style.display = 'none';
+        showToast(`Игра окончена! Ваш счёт: ${gameScore}`, 3000);
+        canvasConfetti({ particleCount: 150, spread: 80, origin: { y: 0.6 } });
+        // сохраняем рекорд
+        let highScore = localStorage.getItem('star_highscore') || 0;
+        if (gameScore > highScore) {
+            localStorage.setItem('star_highscore', gameScore);
+            showToast(`🎉 Новый рекорд! ${gameScore} очков!`, 4000);
+        }
+    }
+
+    function resetGameScore() {
+        if (gameActive) endGame();
+        gameScore = 0;
+        gameTime = 30;
+        updateGameUI();
+        showToast('Счёт сброшен');
+    }
+
+    function onStarClick() {
+        if (!gameActive) return;
+        gameScore++;
+        gameScoreSpan.innerText = gameScore;
+        // анимация попадания
+        star.style.transform = 'scale(1.5)';
+        setTimeout(() => star.style.transform = '', 150);
+        playBeep();
+        canvasConfetti({ particleCount: 8, spread: 20, origin: { y: 0.7 } });
+        // дополнительный визуальный эффект
+        const ripple = document.createElement('div');
+        ripple.style.position = 'absolute';
+        ripple.style.left = star.offsetLeft + star.offsetWidth/2 + 'px';
+        ripple.style.top = star.offsetTop + star.offsetHeight/2 + 'px';
+        ripple.style.width = '30px';
+        ripple.style.height = '30px';
+        ripple.style.borderRadius = '50%';
+        ripple.style.background = 'radial-gradient(circle, rgba(255,215,0,0.8), transparent)';
+        ripple.style.transform = 'translate(-50%, -50%) scale(0)';
+        ripple.style.transition = 'transform 0.3s';
+        ripple.style.pointerEvents = 'none';
+        gameContainer.appendChild(ripple);
+        requestAnimationFrame(() => ripple.style.transform = 'translate(-50%, -50%) scale(1)');
+        setTimeout(() => ripple.remove(), 300);
+    }
+
+    function playBeep() {
+        if (!musicEnabled) return;
+        try {
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.frequency.value = 880;
+            gain.gain.value = 0.1;
+            osc.start();
+            gain.gain.exponentialRampToValueAtTime(0.00001, ctx.currentTime + 0.2);
+            osc.stop(ctx.currentTime + 0.2);
+            setTimeout(() => ctx.close(), 300);
+        } catch(e) {}
+    }
+
+    // ---------- Музыка ----------
+    let audio = null;
+    let musicEnabled = false;
+    function initMusic() {
+        audio = new Audio('https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3');
+        audio.loop = true;
+        audio.volume = 0.2;
+    }
+    function toggleMusic() {
+        if (!audio) initMusic();
+        if (musicEnabled) {
+            audio.pause();
+            musicEnabled = false;
+            document.getElementById('musicToggleBtn').innerHTML = '<i class="fas fa-music"></i> Музыка';
+        } else {
+            audio.play().catch(e => console.log('Автовоспроизведение заблокировано'));
+            musicEnabled = true;
+            document.getElementById('musicToggleBtn').innerHTML = '<i class="fas fa-volume-up"></i> Выкл. музыку';
+        }
+    }
+
+    // ---------- Основные функции работы с заявками (без изменений) ----------
+    function showToast(msg, dur=2500) {
+        const existing = document.querySelector('.toast');
+        if(existing) existing.remove();
+        const toast = document.createElement('div');
+        toast.className = 'toast';
+        toast.innerHTML = `<i class="fas fa-info-circle"></i> ${msg}`;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), dur);
+    }
+
+    function validateName(name) {
+        const trimmed = name.trim();
+        if (trimmed.length < 4) return { valid: false, message: 'Слишком короткое имя' };
+        const words = trimmed.split(/\s+/);
+        if (words.length < 2) return { valid: false, message: 'Введите имя и фамилию' };
+        return { valid: true, message: '' };
+    }
+
+    function formatName(name) {
+        return name.split(/\s+/).map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ');
+    }
+
+    function pushToUndo() {
+        undoStack.push(JSON.parse(JSON.stringify(requests)));
+        if (undoStack.length > 20) undoStack.shift();
+    }
+
+    function undo() {
+        if (undoStack.length === 0) { showToast('Нечего отменять'); return; }
+        requests = undoStack.pop();
+        saveRequests();
+        showToast('Отменено');
+    }
+
+    function loadRequests() {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        if (stored) requests = JSON.parse(stored);
+        if (!requests) requests = [];
+        updateUI();
+    }
+
+    function saveRequests() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(requests));
+        updateUI();
+    }
+
+    function addRequest(data) {
+        pushToUndo();
+        const newReq = {
+            id: Date.now().toString(),
+            studentName: formatName(data.studentName),
+            subject: data.subject,
+            description: data.description.trim(),
+            urgency: data.urgency,
+            contact: data.contact.trim(),
+            status: 'new',
+            createdAt: new Date().toISOString(),
+            viewedAt: null,
+            history: []
+        };
+        requests.unshift(newReq);
+        saveRequests();
+        showToast('✅ Заявка отправлена!');
+        canvasConfetti({ particleCount: 80, spread: 60, origin: { y: 0.6 } });
+        if (adminMode) playBeep();
+    }
+
+    function updateStatus(id, newStatus) {
+        const req = requests.find(r => r.id === id);
+        if (req) {
+            pushToUndo();
+            req.status = newStatus;
+            if (newStatus !== 'new' && !req.viewedAt) req.viewedAt = new Date().toISOString();
+            saveRequests();
+        }
+    }
+
+    function deleteRequest(id) {
+        if (confirm('Удалить заявку?')) {
+            pushToUndo();
+            requests = requests.filter(r => r.id !== id);
+            saveRequests();
+            showToast('Заявка удалена');
+        }
+    }
+
+    function editRequest(id) {
+        const req = requests.find(r => r.id === id);
+        if (!req) return;
+        const newName = prompt('ФИО:', req.studentName);
+        if (newName && newName.trim()) {
+            const val = validateName(newName);
+            if (!val.valid) { showToast(val.message); return; }
+            pushToUndo();
+            req.studentName = formatName(newName);
+        }
+        const newDesc = prompt('Описание:', req.description);
+        if (newDesc !== null && newDesc.trim()) { pushToUndo(); req.description = newDesc.trim(); }
+        const newContact = prompt('Контакт:', req.contact);
+        if (newContact !== null) { pushToUndo(); req.contact = newContact.trim(); }
+        saveRequests();
+    }
+
+    function markAllAsViewed() {
+        pushToUndo();
+        requests.forEach(r => { if (r.status === 'new') r.status = 'in-progress'; r.viewedAt = new Date().toISOString(); });
+        saveRequests();
+        showToast('Все заявки отмечены как прочитанные');
+    }
+
+    function getFiltered() {
+        let filtered = [...requests];
+        const subject = document.getElementById('filterSubject')?.value;
+        const urgency = document.getElementById('filterUrgency')?.value;
+        const status = document.getElementById('filterStatus')?.value;
+        const search = document.getElementById('searchInput')?.value.toLowerCase() || '';
+        if (subject && subject !== 'all') filtered = filtered.filter(r => r.subject === subject);
+        if (urgency && urgency !== 'all') filtered = filtered.filter(r => r.urgency === urgency);
+        if (status && status !== 'all') filtered = filtered.filter(r => r.status === status);
+        if (search) filtered = filtered.filter(r => r.studentName.toLowerCase().includes(search) || r.description.toLowerCase().includes(search));
+        filtered.sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt));
+        return filtered;
+    }
+
+    function updateUI() {
+        const total = requests.length;
+        const newCount = requests.filter(r => r.status === 'new').length;
+        const progressCount = requests.filter(r => r.status === 'in-progress').length;
+        const doneCount = requests.filter(r => r.status === 'done').length;
+        document.getElementById('formStats').innerHTML = `Всего заявок: ${total} | Необработанных: ${newCount}`;
+        if (adminMode) {
+            document.getElementById('totalCount').innerText = total;
+            document.getElementById('progressCount').innerText = progressCount;
+            document.getElementById('doneCount').innerText = doneCount;
+            document.getElementById('newBadge').innerHTML = `${newCount} новых`;
+            updateChart();
+            renderAdminPanel();
+        }
+    }
+
+    function updateChart() {
+        const ctx = document.getElementById('subjectChart')?.getContext('2d');
+        if (!ctx) return;
+        const counts = subjectsList.map(sub => requests.filter(r => r.subject === sub).length);
+        if (chart) chart.destroy();
+        chart = new Chart(ctx, {
+            type: 'bar',
+            data: { labels: subjectsList, datasets: [{ label: 'Заявки', data: counts, backgroundColor: '#00b4d8', borderRadius: 6 }] },
+            options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { labels: { color: '#eef2ff' } } }, scales: { y: { ticks: { color: '#eef2ff' } }, x: { ticks: { color: '#eef2ff' } } } }
+        });
+    }
+
+    function renderAdminPanel() {
+        if (!adminMode) return;
+        const filtered = getFiltered();
+        const totalPages = Math.ceil(filtered.length / itemsPerPage);
+        if (currentPage > totalPages && totalPages > 0) currentPage = totalPages;
+        const start = (currentPage - 1) * itemsPerPage;
+        const paginated = filtered.slice(start, start + itemsPerPage);
+        const container = document.getElementById('requestsList');
+        if (paginated.length === 0) {
+            container.innerHTML = '<div style="text-align:center; padding:2rem;">Нет заявок</div>';
+        } else {
+            container.innerHTML = paginated.map(req => {
+                const urgencyClass = req.urgency === 'high' ? 'urgency-high' : (req.urgency === 'medium' ? 'urgency-medium' : 'urgency-low');
+                let statusText = '', statusClass = '';
+                if (req.status === 'new') { statusText = 'Новая'; statusClass = 'status-new'; }
+                else if (req.status === 'in-progress') { statusText = 'В работе'; statusClass = 'status-progress'; }
+                else { statusText = 'Выполнено'; statusClass = 'status-done'; }
+                const urgencyRu = { high:'Высокая', medium:'Средняя', low:'Низкая' }[req.urgency];
+                const date = new Date(req.createdAt).toLocaleString('ru-RU');
+                return `
+                    <div class="req-card ${urgencyClass}" data-id="${req.id}">
+                        <div style="display: flex; justify-content: space-between;">
+                            <strong>${escapeHtml(req.studentName)}</strong>
+                            <span class="status-badge ${statusClass}">${statusText}</span>
+                        </div>
+                        <div><i class="fas fa-book"></i> ${escapeHtml(req.subject)} · ${urgencyRu}</div>
+                        <div><i class="fas fa-align-left"></i> ${escapeHtml(req.description.length > 80 ? req.description.slice(0,80)+'…' : req.description)}</div>
+                        <div><i class="fas fa-phone"></i> ${escapeHtml(req.contact) || '—'}</div>
+                        <div style="font-size:0.7rem;">🕒 ${date}</div>
+                        <div class="card-actions">
+                            <button class="icon-btn" onclick="editRequest('${req.id}')"><i class="fas fa-edit"></i></button>
+                            ${req.status !== 'in-progress' ? `<button class="icon-btn" onclick="updateStatus('${req.id}', 'in-progress')"><i class="fas fa-hourglass-half"></i></button>` : ''}
+                            ${req.status !== 'done' ? `<button class="icon-btn" onclick="updateStatus('${req.id}', 'done')"><i class="fas fa-check-circle"></i></button>` : ''}
+                            <button class="icon-btn" onclick="deleteRequest('${req.id}')"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        const paginationDiv = document.getElementById('paginationControls');
+        paginationDiv.innerHTML = '';
+        for (let i = 1; i <= totalPages; i++) {
+            const btn = document.createElement('button');
+            btn.innerText = i;
+            btn.classList.add('page-btn');
+            if (i === currentPage) btn.classList.add('active');
+            btn.onclick = () => { currentPage = i; renderAdminPanel(); };
+            paginationDiv.appendChild(btn);
+        }
+    }
+
+    function escapeHtml(str) { if(!str) return ''; return str.replace(/[&<>]/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;' }[m])); }
+
+    function bulkDelete() {
+        const checkboxes = document.querySelectorAll('.checkbox-select:checked');
+        if (checkboxes.length === 0) return showToast('Выберите заявки');
+        if (confirm(`Удалить ${checkboxes.length} заявок?`)) {
+            pushToUndo();
+            const ids = Array.from(checkboxes).map(cb => cb.dataset.id);
+            requests = requests.filter(r => !ids.includes(r.id));
+            saveRequests();
+            showToast(`Удалено ${ids.length} заявок`);
+        }
+    }
+
+    function bulkMarkDone() {
+        const checkboxes = document.querySelectorAll('.checkbox-select:checked');
+        if (checkboxes.length === 0) return showToast('Выберите заявки');
+        pushToUndo();
+        const ids = Array.from(checkboxes).map(cb => cb.dataset.id);
+        requests.forEach(r => { if (ids.includes(r.id)) r.status = 'done'; });
+        saveRequests();
+        showToast(`Отмечено ${ids.length} заявок выполненными`);
+    }
+
+    function exportCSV() {
+        if (!requests.length) { showToast('Нет данных'); return; }
+        const headers = ['ФИО','Предмет','Описание','Срочность','Контакт','Статус','Дата'];
+        const rows = requests.map(r => [
+            r.studentName, r.subject, r.description,
+            { high:'Высокая', medium:'Средняя', low:'Низкая' }[r.urgency],
+            r.contact, { new:'Новая', 'in-progress':'В работе', done:'Выполнено' }[r.status],
+            new Date(r.createdAt).toLocaleString('ru-RU')
+        ]);
+        let csv = headers.join(',') + '\n' + rows.map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(',')).join('\n');
+        const blob = new Blob(["\uFEFF" + csv], {type: 'text/csv;charset=utf-8;'});
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = `zayavki_${new Date().toISOString().slice(0,10)}.csv`;
+        link.click();
+        URL.revokeObjectURL(link.href);
+        showToast('Экспорт CSV');
+    }
+
+    // ---------- Инициализация интерфейса ----------
+    document.getElementById('requestForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const studentName = document.getElementById('studentName').value.trim();
+        const description = document.getElementById('description').value.trim();
+        const nameVal = validateName(studentName);
+        if (!nameVal.valid) { showToast(nameVal.message); return; }
+        if (!description) { showToast('Заполните описание'); return; }
+        addRequest({
+            studentName,
+            subject: document.getElementById('subject').value,
+            description,
+            urgency: document.getElementById('urgency').value,
+            contact: document.getElementById('contact').value.trim()
+        });
+        document.getElementById('requestForm').reset();
+        document.getElementById('studentName').focus();
+    });
+
+    // Админка
+    const adminBtn = document.getElementById('adminLoginBtn');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const adminPanel = document.getElementById('adminPanel');
+    const formCard = document.getElementById('formCard');
+
+    function enterAdmin() {
+        const pwd = prompt('Пароль старосты:');
+        if (pwd === 'admin123') {
+            adminMode = true;
+            adminPanel.classList.remove('hidden');
+            formCard.style.opacity = '0.6';
+            formCard.style.pointerEvents = 'none';
+            adminBtn.classList.add('hidden');
+            logoutBtn.classList.remove('hidden');
+            const filterSubj = document.getElementById('filterSubject');
+            filterSubj.innerHTML = '<option value="all">Все предметы</option>' + subjectsList.map(s => `<option value="${s}">${s}</option>`).join('');
+            itemsPerPage = parseInt(document.getElementById('perPageSelect').value);
+            renderAdminPanel();
+            updateChart();
+        } else if (pwd !== null) showToast('Неверный пароль');
+    }
+
+    function exitAdmin() {
+        adminMode = false;
+        adminPanel.classList.add('hidden');
+        formCard.style.opacity = '1';
+        formCard.style.pointerEvents = 'auto';
+        adminBtn.classList.remove('hidden');
+        logoutBtn.classList.add('hidden');
+    }
+
+    adminBtn.addEventListener('click', enterAdmin);
+    logoutBtn.addEventListener('click', exitAdmin);
+
+    document.getElementById('filterSubject')?.addEventListener('change', () => { currentPage = 1; renderAdminPanel(); });
+    document.getElementById('filterUrgency')?.addEventListener('change', () => { currentPage = 1; renderAdminPanel(); });
+    document.getElementById('filterStatus')?.addEventListener('change', () => { currentPage = 1; renderAdminPanel(); });
+    document.getElementById('searchInput')?.addEventListener('input', () => { currentPage = 1; renderAdminPanel(); });
+    document.getElementById('perPageSelect')?.addEventListener('change', (e) => { itemsPerPage = parseInt(e.target.value); currentPage = 1; renderAdminPanel(); });
+    document.getElementById('markAllViewedBtn')?.addEventListener('click', markAllAsViewed);
+    document.getElementById('bulkDeleteBtn')?.addEventListener('click', bulkDelete);
+    document.getElementById('bulkDoneBtn')?.addEventListener('click', bulkMarkDone);
+    document.getElementById('exportCsvBtn')?.addEventListener('click', exportCSV);
+    document.getElementById('undoBtn')?.addEventListener('click', undo);
+
+    // Игра
+    document.getElementById('startGameBtn').addEventListener('click', startGame);
+    document.getElementById('resetGameBtn').addEventListener('click', resetGameScore);
+    star.addEventListener('click', onStarClick);
+
+    // Музыка
+    document.getElementById('musicToggleBtn').addEventListener('click', toggleMusic);
+
+    // Загрузка рекорда и черновика
+    const savedHighScore = localStorage.getItem('star_highscore') || 0;
+    if (savedHighScore > 0) {
+        const highScoreElem = document.createElement('div');
+        highScoreElem.className = 'score';
+        highScoreElem.innerHTML = `🏆 Рекорд: ${savedHighScore}`;
+        document.querySelector('.game-stats').appendChild(highScoreElem);
+    }
+
+    // Автосохранение черновика
+    ['studentName', 'subject', 'urgency', 'description', 'contact'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('input', () => {
+            const draft = {
+                studentName: document.getElementById('studentName').value,
+                subject: document.getElementById('subject').value,
+                urgency: document.getElementById('urgency').value,
+                description: document.getElementById('description').value,
+                contact: document.getElementById('contact').value,
+            };
+            localStorage.setItem('dop_form_draft', JSON.stringify(draft));
+        });
+    });
+    const savedDraft = localStorage.getItem('dop_form_draft');
+    if (savedDraft) {
+        const draft = JSON.parse(savedDraft);
+        if (draft.studentName) document.getElementById('studentName').value = draft.studentName;
+        if (draft.subject) document.getElementById('subject').value = draft.subject;
+        if (draft.urgency) document.getElementById('urgency').value = draft.urgency;
+        if (draft.description) document.getElementById('description').value = draft.description;
+        if (draft.contact) document.getElementById('contact').value = draft.contact;
+    }
+
+    loadRequests();
+    // периодическое обновление для админа
+    setInterval(() => { if(adminMode) loadRequests(); }, 10000);
+</script>
+</body>
+</html>
